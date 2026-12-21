@@ -5,7 +5,9 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: '#0a0a0a',
+        ink: '#070709',
+        obsidian: '#070709',
+        basalt: '#09090c',
         coal: '#0e0e10',
         charcoal: '#16171a',
         gunmetal: '#2a2c31',
@@ -20,6 +22,8 @@ const config: Config = {
       fontFamily: {
         display: ['var(--font-display)', 'Impact', 'Haettenschweiler', 'sans-serif'],
         sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
+        editorial: ['var(--font-serif)', 'Cormorant Garamond', 'Georgia', 'serif'],
+        mono: ['var(--font-mono)', 'JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       letterSpacing: {
         editorial: '0.22em',

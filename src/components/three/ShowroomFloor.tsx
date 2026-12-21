@@ -1,93 +1,63 @@
 'use client';
 
 /**
- * Warm studio floor in the tone of the reference photo:
- *  • pale stone / polished concrete (MeshReflectorMaterial on desktop, matte on low tier)
- *  • soft soft-edged contact shadow under the bike and stand
- *  • a radial blend that melts the floor edge into the wall colour
+ * Honed black basalt / smoked obsidian showroom floor.
+ *
+ *  • MeshReflectorMaterial tuned for a velvety, crisp reflection of the bike,
+ *    the headlamp beam and the brass rim glints (matte on the low tier).
+ *  • Deep contact shadows under the tyres and centre stand.
+ *  • The floor edge melts into the obsidian void through the scene fog
+ *    (#070709, 9 → 24) — no radial colour overlay, so no visible ring seam.
  */
 
-import { useMemo } from 'react';
 import { ContactShadows, MeshReflectorMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 
-const FLOOR_SIZE = 26;
-
-const FADE_VERTEX = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const FADE_FRAGMENT = `
-  varying vec2 vUv;
-  uniform vec3 uColor;
-  void main() {
-    float r = length(vUv - 0.5) * 2.0;
-    // Transparent near the bike, warm haze toward the far edges of the floor.
-    float alpha = smoothstep(0.22, 0.78, r) * 0.92;
-    gl_FragColor = vec4(uColor, alpha);
-  }
-`;
+const FLOOR_SIZE = 30;
+const FLOOR_COLOR = '#09090c';
 
 export function ShowroomFloor({ tier }: { tier: number }) {
-  const fadeUniforms = useMemo(
-    () => ({
-      uColor: { value: new THREE.Color('#c3b099') },
-    }),
-    [],
-  );
-
   const useReflector = tier < 2;
 
   return (
     <group>
-      {/* Main floor */}
+      {/* Main obsidian floor. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[FLOOR_SIZE, FLOOR_SIZE]} />
         {useReflector ? (
           <MeshReflectorMaterial
             resolution={tier === 0 ? 512 : 256}
-            blur={[320, 110]}
-            mixBlur={1}
-            mixStrength={0.9}
-            roughness={0.58}
-            depthScale={0.9}
-            minDepthThreshold={0.3}
-            maxDepthThreshold={1.5}
-            color="#a0907c"
-            metalness={0.04}
-            mirror={0.3}
+            blur={[300, 90]}
+            mixBlur={0.92}
+            mixStrength={2.4}
+            roughness={0.41}
+            depthScale={1.05}
+            minDepthThreshold={0.35}
+            maxDepthThreshold={1.45}
+            color={FLOOR_COLOR}
+            metalness={0.62}
+            mirror={0.62}
           />
         ) : (
-          <meshStandardMaterial color="#a0907c" roughness={0.62} metalness={0.03} envMapIntensity={0.5} />
+          <meshStandardMaterial color={FLOOR_COLOR} roughness={0.44} metalness={0.55} envMapIntensity={0.55} />
         )}
       </mesh>
 
-      {/* Soft contact shadow under the bike and stand. */}
+      {/* Deep, soft contact shadows under the tyres, engine and centre stand. */}
       <ContactShadows
         position={[0, 0.004, 0]}
-        scale={6.5}
+        scale={6.2}
         resolution={tier === 0 ? 512 : 256}
-        far={2.2}
-        blur={2.8}
-        opacity={0.68}
-        color="#241a12"
+        far={2.4}
+        blur={2.4}
+        opacity={0.88}
+        color="#000000"
       />
 
-      {/* Radial blend into the warm haze. */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.007, 0]} renderOrder={2}>
-        <planeGeometry args={[FLOOR_SIZE, FLOOR_SIZE]} />
-        <shaderMaterial
-          uniforms={fadeUniforms}
-          vertexShader={FADE_VERTEX}
-          fragmentShader={FADE_FRAGMENT}
-          transparent
-          depthWrite={false}
-          toneMapped={false}
-        />
+      {/* Low sheen pool under the bike: a soft champagne bounce on the basalt. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.1, 0.003, 0.1]} renderOrder={1}>
+        <circleGeometry args={[3.2, 48]} />
+        <meshBasicMaterial color="#b08d57" transparent opacity={0.035} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog />
       </mesh>
     </group>
   );

@@ -2,11 +2,14 @@
 
 /**
  * Preloader —
- * A typographic wordmark, a thin-line loader and a three-digit counter.
+ * A cinematic midnight-reveal handoff.
  *
- * Real loading progress comes from drei's useProgress (GLB + HDRI). The counter
- * eases toward the real progress, never reaches 100 until the scene has resolved
- * (or fallen back), and stays up for a minimum of ~2.2 s so the intro reads well.
+ *  • Masked, staggered letter entrance for ROYAL ENFIELD.
+ *  • Thin brass hairline progress sweep + mono counter (real GLB/HDRI progress).
+ *  • Split obsidian panels part vertically (~1.05 s) while the content fades,
+ *    opening straight onto the hero shot as the headlamp flickers on
+ *    (store.act(true) restarts the ignition + bloom exhale).
+ *  • Minimum show time ~1.2 s. Reduced motion: instant, no transforms.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -15,10 +18,12 @@ import { motion } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { useExperience } from '@/store/useExperience';
 
-const MIN_SHOW_MS = 2250;
+const MIN_SHOW_MS = 1200;
 const SAFETY_MS = 14000;
+const BRAND = 'ROYAL ENFIELD';
 
 const EASE_EXIT = [0.76, 0, 0.24, 1] as const;
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 export function Preloader() {
   const { progress } = useProgress();
@@ -38,7 +43,6 @@ export function Preloader() {
   const loadedRef = useRef(false);
   const fallbackRef = useRef(false);
   const doneRef = useRef(false);
-  const exitingRef = useRef(false);
   const reduceRef = useRef(false);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -49,11 +53,11 @@ export function Preloader() {
     setDisplay(100);
     const reduced = reduceRef.current;
     setExiting(true);
-    exitingRef.current = true;
-    // Unlock scrolling and start the hero reveal while the curtain lifts.
+    // Unlock scrolling, start the hero reveal and restart the headlamp
+    // ignition while the obsidian panels part.
     const state = useExperience.getState();
-    window.setTimeout(() => state.act(true), reduced ? 0 : 120);
-    exitTimer.current = setTimeout(() => setGone(true), reduced ? 60 : 980);
+    window.setTimeout(() => state.act(true), reduced ? 0 : 140);
+    exitTimer.current = setTimeout(() => setGone(true), reduced ? 40 : 1180);
   };
   const finishRef = useRef(finish);
   finishRef.current = finish;
@@ -67,7 +71,7 @@ export function Preloader() {
 
   /* Minimum show time + safety net. */
   useEffect(() => {
-    const minTimer = setTimeout(() => setMinDone(true), reducedMotion ? 900 : MIN_SHOW_MS);
+    const minTimer = setTimeout(() => setMinDone(true), reducedMotion ? 450 : MIN_SHOW_MS);
     const safetyTimer = setTimeout(() => {
       const state = useExperience.getState();
       if (!state.sceneLoaded) state.setSceneFallback();
@@ -125,30 +129,59 @@ export function Preloader() {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] overflow-hidden bg-[#070708] text-bone"
+      className="fixed inset-0 z-[100] overflow-hidden text-bone"
       role="status"
       aria-live="polite"
       aria-label={`Loading Classic 350 Stealth experience. ${display} percent.`}
-      initial={false}
-      animate={exiting ? { y: '-100%' } : { y: '0%' }}
-      transition={{ duration: reducedMotion ? 0 : 0.95, ease: EASE_EXIT }}
-      style={{ pointerEvents: exiting ? 'none' : 'auto', willChange: 'transform' }}
+      style={{ pointerEvents: exiting ? 'none' : 'auto' }}
     >
-      {/* Ambient background glow that echoes the hero lighting. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 55% 45% at 62% 42%, rgba(176,141,87,0.16) 0%, transparent 65%), radial-gradient(ellipse 50% 50% at 20% 85%, rgba(70,90,120,0.12) 0%, transparent 70%)',
-        }}
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-copper/60" />
-
+      {/* Obsidian split panels: part vertically to reveal the hero shot. */}
       <motion.div
-        className="relative flex min-h-[100svh] flex-col justify-between px-5 py-6 sm:px-8 sm:py-8 md:px-12 md:py-10"
-        animate={exiting ? { opacity: 0, y: -24 } : { opacity: 1, y: 0 }}
-        transition={{ duration: reducedMotion ? 0 : 0.45, ease: EASE_EXIT }}
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 z-0 h-[50.5%] bg-[#070709]"
+        initial={false}
+        animate={exiting ? { y: reducedMotion ? '0%' : '-102%' } : { y: '0%' }}
+        transition={{ duration: reducedMotion ? 0 : 1.05, ease: EASE_EXIT }}
+      >
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 55% 70% at 65% 100%, rgba(176,141,87,0.14) 0%, transparent 70%)',
+          }}
+        />
+      </motion.div>
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 z-0 h-[50.5%] bg-[#070709]"
+        initial={false}
+        animate={exiting ? { y: reducedMotion ? '0%' : '102%' } : { y: '0%' }}
+        transition={{ duration: reducedMotion ? 0 : 1.05, ease: EASE_EXIT }}
+      >
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 50% 60% at 22% 0%, rgba(120,150,200,0.09) 0%, transparent 72%)',
+          }}
+        />
+      </motion.div>
+
+      {/* Brass seam between the two panels. */}
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-1/2 z-[2] h-px bg-gradient-to-r from-transparent via-copper-bright/70 to-transparent"
+        initial={false}
+        animate={exiting ? { opacity: 0 } : { opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      />
+
+      {/* Content layer */}
+      <motion.div
+        className="relative z-10 flex min-h-[100svh] flex-col justify-between px-5 py-6 sm:px-8 sm:py-8 md:px-12 md:py-10"
+        initial={false}
+        animate={exiting ? { opacity: 0, y: reducedMotion ? 0 : -22 } : { opacity: 1, y: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.42, ease: EASE_EXIT }}
       >
         {/* Top meta row */}
         <div className="flex items-start justify-between gap-4">
@@ -156,47 +189,73 @@ export function Preloader() {
           <span className="eyebrow text-right !text-bone/55">MMXXVI · Stealth Edition</span>
         </div>
 
-        {/* Wordmark */}
+        {/* Wordmark with staggered masked letters */}
         <div className="flex flex-col items-center text-center">
-          <span className="eyebrow mb-5 !text-copper sm:mb-7">Est. 1901 · Made like a gun</span>
+          <span className="font-editorial mb-4 text-[1.05rem] text-copper-bright/90 sm:mb-6 sm:text-[1.3rem]">
+            Est. 1901 · Made like a gun
+          </span>
           <h1 className="preloader-wordmark text-bone" aria-label="Royal Enfield">
-            <span aria-hidden="true">Royal Enfield</span>
+            {BRAND.split('').map((letter, index) => (
+              <span key={`${letter}-${index}`} className="preloader-letter" aria-hidden="true">
+                <motion.span
+                  initial={reducedMotion ? false : { y: '112%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={
+                    reducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.85, delay: 0.06 + index * 0.032, ease: EASE_OUT }
+                  }
+                >
+                  {letter === ' ' ? '\u00A0' : letter}
+                </motion.span>
+              </span>
+            ))}
           </h1>
-          <div className="mt-5 flex items-center gap-4 sm:mt-7" aria-hidden="true">
-            <span className="h-px w-8 bg-copper/50 sm:w-16" />
-            <span className="font-sans text-[0.62rem] font-medium uppercase tracking-[0.32em] text-bone/70 sm:text-[0.72rem]">
-              Classic 350 — Stealth Black
-            </span>
-            <span className="h-px w-8 bg-copper/50 sm:w-16" />
-          </div>
+          <motion.p
+            className="font-editorial mt-4 text-[1.1rem] text-bone/70 sm:mt-5 sm:text-[1.35rem]"
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reducedMotion ? { duration: 0 } : { duration: 0.8, delay: 0.55, ease: EASE_OUT }}
+          >
+            Classic 350 — Stealth Black
+          </motion.p>
         </div>
 
         {/* Progress block */}
         <div className="w-full">
-          <div className="mb-6 flex items-end justify-between gap-6 sm:mb-8">
-            <div className="pb-1 sm:pb-2">
-              <p className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.28em] text-bone/65">
+          <div className="mb-5 flex items-end justify-between gap-6 sm:mb-6">
+            <div className="pb-1">
+              <p className="readout text-[0.6rem] uppercase tracking-[0.28em] text-bone/65">
                 {exiting ? 'Ready' : 'Preparing the machine'}
               </p>
-              <p className="mt-2 hidden font-sans text-[0.62rem] uppercase tracking-[0.24em] text-steel sm:block">
+              <p className="readout mt-2 hidden text-[0.56rem] uppercase tracking-[0.24em] text-steel sm:block">
                 349 cc · J-series · Matte finish
               </p>
             </div>
             <div className="flex items-baseline gap-2" aria-hidden="true">
               <span className="preloader-count text-bone">{counter}</span>
-              <span className="font-sans text-[0.68rem] font-medium tracking-[0.2em] text-steel">/ 100</span>
+              <span className="readout text-[0.62rem] tracking-[0.2em] text-steel">/ 100</span>
             </div>
           </div>
 
-          {/* Thin-line loader */}
-          <div className="relative h-px w-full overflow-hidden bg-white/12" role="presentation">
+          {/* Thin brass hairline sweep */}
+          <div className="relative h-px w-full overflow-hidden bg-white/10" role="presentation">
             <div
-              className="absolute inset-y-0 left-0 bg-copper"
-              style={{ width: '100%', transform: `scaleX(${fraction})`, transformOrigin: 'left center', transition: 'transform 90ms linear' }}
+              className="absolute inset-y-0 left-0 bg-gradient-to-r from-copper-dim via-copper to-copper-bright"
+              style={{
+                width: '100%',
+                transform: `scaleX(${fraction})`,
+                transformOrigin: 'left center',
+                transition: 'transform 110ms linear',
+              }}
             />
-            <div className="absolute right-0 top-0 h-px w-10 bg-copper-bright/80" aria-hidden="true" />
+            <div
+              aria-hidden="true"
+              className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-copper-bright shadow-[0_0_12px_2px_rgba(210,176,124,0.55)]"
+              style={{ left: `${fraction * 100}%`, opacity: exiting ? 0 : 1, transition: 'left 110ms linear' }}
+            />
           </div>
-          <div className="mt-3 flex justify-between font-sans text-[0.56rem] uppercase tracking-[0.26em] text-steel/70" aria-hidden="true">
+          <div className="readout mt-3 flex justify-between text-[0.5rem] uppercase tracking-[0.26em] text-steel/70" aria-hidden="true">
             <span>Studio light</span>
             <span>Classic 350 geometry</span>
             <span>Matte black</span>

@@ -8,8 +8,9 @@
  *     light values through writeSectionFrame();
  *   • onToggle marks the section active in the store (nav, rail, floating
  *     controls, canvas render loop);
- *   • a scrubbed GSAP timeline fades the sticky content out at the end of the
- *     section so the next scene enters cleanly.
+ *   • a damped GSAP timeline eases the sticky content out at the end of the
+ *     section (soft depth transition: lift, slight scale, fade) so the next
+ *     scene enters cleanly.
  *
  * A separate trigger watches the footer so the canvas can pause while it is
  * visible.
@@ -37,10 +38,6 @@ export function ScrollController() {
         if (!element) return;
 
         /* Camera + scene values follow section progress. */
-        // 'bottom bottom' is the period the sticky content stays pinned
-        // (section height minus one viewport). The next section starts its own
-        // trigger when its top reaches the top of the viewport, so the camera
-        // holds its end pose while one section scrolls out and the next enters.
         const sceneTrigger = ScrollTrigger.create({
           trigger: element,
           start: 'top top',
@@ -57,7 +54,7 @@ export function ScrollController() {
         });
         triggers.push(sceneTrigger);
 
-        /* Sticky content fade-out near the end of the section. */
+        /* Sticky content exit: damped depth transition. */
         const content = element.querySelector<HTMLElement>('[data-story-content]');
         if (content && section.fadeAt < 1) {
           const timeline = gsap.timeline({
@@ -65,16 +62,20 @@ export function ScrollController() {
               trigger: element,
               start: 'top top',
               end: 'bottom bottom',
-              scrub: true,
+              scrub: 0.55,
               invalidateOnRefresh: true,
             },
           });
-          // Explicit duration so the whole timeline lasts 1 unit and `fadeAt`
-          // is a true scroll-progress fraction (GSAP's default 0.5 s would
-          // otherwise make the timeline 1.5 long and start the fade early).
           timeline.to(
             content,
-            { opacity: 0, y: -34, ease: 'none', duration: Math.max(0.05, 1 - section.fadeAt) },
+            {
+              opacity: 0,
+              y: -24,
+              scale: 0.985,
+              transformOrigin: '50% 50%',
+              ease: 'none',
+              duration: Math.max(0.05, 1 - section.fadeAt),
+            },
             section.fadeAt,
           );
         }
@@ -87,9 +88,6 @@ export function ScrollController() {
           ScrollTrigger.create({
             trigger: footer,
             start: 'top bottom',
-            // 'bottom top' is past the maximum scroll, so the trigger stays
-            // active all the way to the end of the page (an 'max' end would
-            // switch off at the exact bottom edge).
             end: 'bottom top',
             onToggle: (self) => {
               if (self.isActive) useExperience.getState().setActiveSection('footer');

@@ -181,7 +181,7 @@ export const SCENE_SECTIONS: readonly SceneSection[] = [
     camera: { from: CAMERA_KEYS.heroStart, to: CAMERA_KEYS.heroEnd },
     bike: { yaw: [0.0, 0.04], idleYaw: 0.2, idleSpeed: 0.3, explodePeak: 0 },
     lights: { key: 58, rim: 95, fill: 14, ambient: 0.16 },
-    effects: { bloom: 0.58, headlight: 1, dust: 0.35 },
+    effects: { bloom: 0.58, headlight: 1, dust: 0.72 },
   },
   {
     id: 'design',
@@ -207,7 +207,7 @@ export const SCENE_SECTIONS: readonly SceneSection[] = [
     camera: { from: CAMERA_KEYS.designEnd, to: CAMERA_KEYS.finishEnd },
     bike: { yaw: [0.02, 0.0], idleYaw: 0.025, idleSpeed: 0.3, explodePeak: 0 },
     lights: { key: 122, rim: 48, fill: 10, ambient: 0.1 },
-    effects: { bloom: 0.62, headlight: 1, dust: 0.3 },
+    effects: { bloom: 0.62, headlight: 1, dust: 0.68 },
   },
   {
     id: 'engine',

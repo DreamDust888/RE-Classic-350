@@ -4,13 +4,14 @@
  * Part explorer panel.
  *
  *  • When no part is selected: a small hint tells the visitor to tap the bike.
- *  • When a part is selected: a glass card shows the part story, quick facts
- *    and the modifications that part supports. Every option applies live to
- *    the 3D bike through the shared store.
+ *  • When a part is selected: an obsidian glass card shows the part story,
+ *    quick facts and the modifications that part supports. Children stagger in
+ *    on open / part switch; the selected finish ring glides between options
+ *    with a shared layout animation. Every option applies live to the 3D bike.
  */
 
 import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { MIRROR_OPTIONS, SEAT_OPTIONS, WHEEL_OPTIONS } from '@/config/bike';
 import {
   ENGINE_OPTIONS,
@@ -23,6 +24,7 @@ import {
   type PartOption,
 } from '@/config/parts';
 import { FREE_LOOK_SECTIONS, type SceneSectionId } from '@/config/timeline';
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useExperience } from '@/store/useExperience';
 
@@ -47,6 +49,7 @@ export function PartPanel() {
   const selectedPart = useExperience((state) => state.selectedPart);
   const activeSection = useExperience((state) => state.activeSection);
   const setSelectedPart = useExperience((state) => state.setSelectedPart);
+  const reduced = usePrefersReducedMotion();
 
   const paint = useExperience((state) => state.paint);
   const engine = useExperience((state) => state.engine);
@@ -79,103 +82,124 @@ export function PartPanel() {
     };
     const active = PART_MODIFIERS[selectedPart].map((key) => modifiers[key]);
 
+    const listVariants: Variants = {
+      hidden: {},
+      visible: { transition: { staggerChildren: 0.055, delayChildren: 0.06 } },
+    };
+    const itemVariants: Variants = {
+      hidden: { opacity: 0, y: 10 },
+      visible: { opacity: 1, y: 0, transition: { duration: 0.42, ease: EASE } },
+    };
+
     return (
       <AnimatePresence mode="wait">
         <motion.aside
           key={part.id}
           role="dialog"
           aria-label={`${part.name} — part details and modifications`}
-          initial={{ opacity: 0, y: 18 }}
+          initial={reduced ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 14 }}
-          transition={{ duration: 0.42, ease: EASE }}
-          className="glass-panel thin-scroll pointer-events-auto fixed inset-x-3 bottom-[4.6rem] z-[55] max-h-[52svh] overflow-y-auto rounded-3xl p-4 sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-1/2 sm:max-h-[78svh] sm:w-[21.5rem] sm:-translate-y-1/2 sm:p-5 lg:right-7"
+          exit={reduced ? undefined : { opacity: 0, y: 14 }}
+          transition={{ duration: reduced ? 0 : 0.42, ease: EASE }}
+          className="glass-panel thin-scroll hairline-tick pointer-events-auto fixed inset-x-3 bottom-[4.6rem] z-[55] max-h-[52svh] overflow-y-auto rounded-3xl p-4 sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-1/2 sm:max-h-[78svh] sm:w-[21.5rem] sm:-translate-y-1/2 sm:p-5 lg:right-7"
         >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="font-sans text-[0.54rem] font-medium uppercase tracking-[0.26em] text-copper-bright">
-                {part.kicker}
-              </p>
-              <h3 className="mt-1.5 font-display text-[2rem] uppercase leading-[0.9] tracking-[0.03em] text-bone">
-                {part.name}
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelectedPart(null)}
-              aria-label="Close part details and return to the full bike"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-black/30 text-bone/80 transition-colors hover:border-copper/60 hover:text-copper-bright"
-              suppressHydrationWarning
-            >
-              <CloseIcon />
-            </button>
-          </div>
-
-          <p className="mt-3 font-sans text-[0.8rem] leading-relaxed text-bone/72">{part.copy}</p>
-
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-            {part.facts.map((fact) => (
-              <li key={fact} className="flex items-center gap-1.5 font-sans text-[0.62rem] uppercase tracking-[0.14em] text-bone/60">
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-copper-bright" />
-                {fact}
-              </li>
-            ))}
-          </ul>
-
-          {active.map((group) => (
-            <div key={group.label} className="mt-4 border-t border-white/[0.08] pt-3.5">
-              <div className="mb-2 flex items-baseline justify-between gap-3">
-                <span className="font-sans text-[0.54rem] font-medium uppercase tracking-[0.26em] text-bone/45">
-                  {group.label}
-                </span>
-                <span className="font-sans text-[0.62rem] font-medium tracking-wide text-copper-bright">
-                  {group.options.find((option) => option.id === group.value)?.label}
-                </span>
+          <motion.div variants={reduced ? undefined : listVariants} initial={reduced ? false : 'hidden'} animate="visible">
+            <motion.div variants={reduced ? undefined : itemVariants} className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-mono text-[0.52rem] font-medium uppercase tracking-[0.26em] text-copper-bright">
+                  {part.kicker}
+                </p>
+                <h3 className="mt-1.5 font-display text-[2rem] uppercase leading-[0.9] tracking-[0.03em] text-bone">
+                  {part.name}
+                </h3>
               </div>
-              <div
-                role="radiogroup"
-                aria-label={group.label}
-                className={cn('grid gap-2', group.options.length > 2 ? 'grid-cols-2' : 'grid-cols-2')}
+              <button
+                type="button"
+                onClick={() => setSelectedPart(null)}
+                aria-label="Close part details and return to the full bike"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-black/30 text-bone/80 transition-colors hover:border-copper/60 hover:text-copper-bright"
+                suppressHydrationWarning
               >
-                {group.options.map((option) => {
-                  const selected = option.id === group.value;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => group.onSelect(option.id)}
-                      title={option.detail}
-                      suppressHydrationWarning
-                      className={cn(
-                        'flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors duration-300',
-                        selected
-                          ? 'border-copper/65 bg-copper/[0.14]'
-                          : 'border-white/10 bg-black/25 hover:border-white/25 hover:bg-black/35',
-                      )}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="h-4 w-4 shrink-0 rounded-full border border-white/25 shadow-[inset_0_0_0_2px_rgba(0,0,0,0.35)]"
-                        style={{ background: option.swatch }}
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate font-sans text-[0.7rem] font-medium tracking-wide text-bone">
-                          {option.label}
-                        </span>
-                        <span className="block truncate font-sans text-[0.56rem] text-steel">{option.detail}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+                <CloseIcon />
+              </button>
+            </motion.div>
 
-          <p className="mt-4 font-sans text-[0.56rem] uppercase tracking-[0.22em] text-bone/40">
-            Changes apply to the bike live · Esc or tap beside it to close
-          </p>
+            <motion.p variants={reduced ? undefined : itemVariants} className="mt-3 font-sans text-[0.8rem] leading-relaxed text-bone/72">
+              {part.copy}
+            </motion.p>
+
+            <motion.ul variants={reduced ? undefined : itemVariants} className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+              {part.facts.map((fact) => (
+                <li key={fact} className="readout flex items-center gap-1.5 text-[0.58rem] uppercase tracking-[0.12em] text-bone/60">
+                  <span aria-hidden="true" className="h-1 w-1 rounded-full bg-copper-bright" />
+                  {fact}
+                </li>
+              ))}
+            </motion.ul>
+
+            {active.map((group) => (
+              <motion.div key={group.label} variants={reduced ? undefined : itemVariants} className="mt-4 border-t border-white/[0.08] pt-3.5">
+                <div className="mb-2 flex items-baseline justify-between gap-3">
+                  <span className="font-mono text-[0.52rem] font-medium uppercase tracking-[0.26em] text-bone/45">
+                    {group.label}
+                  </span>
+                  <span className="readout text-[0.6rem] font-medium text-copper-bright">
+                    {group.options.find((option) => option.id === group.value)?.label}
+                  </span>
+                </div>
+                <div role="radiogroup" aria-label={group.label} className="grid grid-cols-2 gap-2">
+                  {group.options.map((option) => {
+                    const selected = option.id === group.value;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => group.onSelect(option.id)}
+                        title={option.detail}
+                        suppressHydrationWarning
+                        className={cn(
+                          'relative flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors duration-300',
+                          selected
+                            ? 'border-copper/65 bg-copper/[0.14]'
+                            : 'border-white/10 bg-black/25 hover:border-white/25 hover:bg-black/35',
+                        )}
+                      >
+                        {selected ? (
+                          reduced ? (
+                            <span className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-copper-bright/55" aria-hidden="true" />
+                          ) : (
+                            <motion.span
+                              layoutId={`part-active-${group.label}`}
+                              className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-copper-bright/55"
+                              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                              aria-hidden="true"
+                            />
+                          )
+                        ) : null}
+                        <span
+                          aria-hidden="true"
+                          className="relative h-4 w-4 shrink-0 rounded-full border border-white/25 shadow-[inset_0_0_0_2px_rgba(0,0,0,0.35)]"
+                          style={{ background: option.swatch }}
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate font-sans text-[0.7rem] font-medium tracking-wide text-bone">
+                            {option.label}
+                          </span>
+                          <span className="block truncate font-sans text-[0.56rem] text-steel">{option.detail}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            ))}
+
+            <motion.p variants={reduced ? undefined : itemVariants} className="font-mono mt-4 text-[0.52rem] uppercase tracking-[0.22em] text-bone/40">
+              Changes apply to the bike live · Esc or tap beside it to close
+            </motion.p>
+          </motion.div>
         </motion.aside>
       </AnimatePresence>
     );

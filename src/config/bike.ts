@@ -269,7 +269,12 @@ export const LIGHT_RIG = {
 
 export const CAMERA_FEEL = {
   /** Damping speed for camera position/target (higher = snappier). */
-  damping: 3.6,
+  damping: 7.2,
+  /** Subtle organic idle camera breathing, in metres / degrees. */
+  breathPos: 0.012,
+  breathTarget: 0.008,
+  /** Extra FOV (degrees) added during fast scroll bursts. */
+  fovBoost: 1.0,
   /** Mouse parallax strength in metres. */
   parallaxX: 0.18,
   parallaxY: 0.08,

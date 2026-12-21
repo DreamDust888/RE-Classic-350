@@ -36,7 +36,7 @@ function StatValue({ stat, started }: { stat: EngineStat; started: boolean }) {
   }, [started, reduced, stat.value]);
 
   return (
-    <span aria-hidden="true" className="tabular-nums">
+    <span aria-hidden="true" className="readout tabular-nums font-normal">
       {formatCompact(value, stat.decimals)}
     </span>
   );

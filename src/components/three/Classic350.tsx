@@ -192,6 +192,9 @@ interface BikeUniforms {
   uLampGlow: { value: number };
   uSweepPos: { value: number };
   uSweepStrength: { value: number };
+  /** Momentary specular glint when a finish is changed in the UI. */
+  uGlintPos: { value: number };
+  uGlintStrength: { value: number };
 }
 
 function createUniforms(): BikeUniforms {
@@ -217,6 +220,8 @@ function createUniforms(): BikeUniforms {
     uLampGlow: { value: 0 },
     uSweepPos: { value: -0.6 },
     uSweepStrength: { value: 0 },
+    uGlintPos: { value: -0.62 },
+    uGlintStrength: { value: 0 },
   };
 }
 
@@ -245,6 +250,8 @@ uniform vec3 uLampColor;
 uniform float uLampGlow;
 uniform float uSweepPos;
 uniform float uSweepStrength;
+uniform float uGlintPos;
+uniform float uGlintStrength;
 
 float bikeBox(vec3 p, vec3 lo, vec3 hi, float s) {
   vec3 a = smoothstep(lo - s, lo + s, p) * (1.0 - smoothstep(hi - s, hi + s, p));
@@ -293,6 +300,11 @@ diffuseColor.rgb *= mix(vec3(1.0), uMirrorTint, mMirror);
 
 /* Headlamp lens takes the warm / cool lamp colour while lit. */
 diffuseColor.rgb = mix(diffuseColor.rgb, uLampColor * 1.6, mLamp * clamp(uLampGlow, 0.0, 1.0));
+
+/* Momentary champagne glint sweeping nose to tail after a finish change. */
+float glintD = (bp.z - uGlintPos) * 7.5;
+float glint = exp(-glintD * glintD) * uGlintStrength;
+diffuseColor.rgb += vec3(1.0, 0.89, 0.72) * glint * (0.3 + bLum * 1.1);
 `;
 
 const FRAGMENT_PBR = /* glsl */ `
@@ -324,7 +336,7 @@ function patchMaterial(material: THREE.MeshStandardMaterial, uniforms: BikeUnifo
         '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLampColor * mLamp * uLampGlow * 2.0;',
       );
   };
-  material.customProgramCacheKey = () => 'classic350-real-v1';
+  material.customProgramCacheKey = () => 'classic350-real-v2';
   material.envMapIntensity = 0.9;
   material.needsUpdate = true;
 }
@@ -393,7 +405,7 @@ export function Classic350({ reducedMotion = false }: { reducedMotion?: boolean 
     };
   }, [spotTarget]);
 
-  const fx = useRef({ head: 0, sweep: 0 });
+  const fx = useRef({ head: 0, sweep: 0, glintT: 1, prevFinish: '' });
   /** Accumulated turntable angle, radians (unwrapped). */
   const spin = useRef(0);
 
@@ -481,7 +493,22 @@ export function Classic350({ reducedMotion = false }: { reducedMotion?: boolean 
       lensHaloRef.current.color.setRGB(targetColor.r * 0.38 * h, targetColor.g * 0.38 * h, targetColor.b * 0.38 * h);
     }
 
-    /* 7 — Light sweep across the paint in the finish section. */
+    /* 7 — Momentary champagne glint across the whole bike when any finish is
+     * switched (paint, engine, exhaust, seat, wheels, mirrors, lamp). */
+    const finishSig = `${ui.paint}|${ui.engine}|${ui.exhaust}|${ui.seat}|${ui.wheel}|${ui.mirrors}|${ui.lamp}`;
+    if (f.prevFinish && f.prevFinish !== finishSig) {
+      f.glintT = reducedMotion ? 1 : 0;
+    }
+    f.prevFinish = finishSig;
+    if (f.glintT < 1) {
+      f.glintT = Math.min(1, f.glintT + dt / 0.85);
+      u.uGlintPos.value = -0.62 + f.glintT * 1.3;
+      u.uGlintStrength.value = Math.sin(Math.PI * f.glintT) * 0.85;
+    } else {
+      u.uGlintStrength.value = 0;
+    }
+
+    /* 8 — Light sweep across the paint in the finish section. */
     const sweeping = frame.sectionId === 'finish';
     f.sweep = THREE.MathUtils.damp(f.sweep, sweeping ? 0.6 : 0, 3, dt);
     u.uSweepPos.value = -0.55 + ((time * 0.32) % 1) * 1.1;

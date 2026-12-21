@@ -120,8 +120,8 @@ export default function Experience({ onContextLost }: ExperienceProps) {
       }}
       className="r3f-canvas"
     >
-      <color attach="background" args={['#d6c5af']} />
-      <fog attach="fog" args={['#d6c5af', 11, 28]} />
+      <color attach="background" args={['#070709']} />
+      <fog attach="fog" args={['#070709', 9, 24]} />
 
       <Suspense fallback={null}>
         <StudioLighting tier={tier} />

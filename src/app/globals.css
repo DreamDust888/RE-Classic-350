@@ -6,7 +6,11 @@
    Design tokens
    ───────────────────────────────────────────────────────────────────────────── */
 :root {
-  --ink: #0a0a0a;
+  --ink: #070709;
+  --obsidian: #070709;
+  --basalt: #09090c;
+  --hairline: rgba(176, 141, 87, 0.34);
+  --hairline-bright: rgba(210, 176, 124, 0.55);
   --coal: #0e0f11;
   --charcoal: #16171a;
   --gunmetal: #2a2c31;
@@ -73,22 +77,68 @@
 
 @layer components {
   .eyebrow {
-    @apply font-sans text-[0.66rem] font-medium uppercase tracking-[0.3em] text-steel sm:text-[0.7rem];
+    @apply font-mono text-[0.62rem] font-normal uppercase tracking-[0.26em] text-steel sm:text-[0.66rem];
   }
 
+  /* Obsidian glass surface: smoked black with a faint top-edge highlight. */
   .glass-panel {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0.015) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: linear-gradient(155deg, rgba(18, 18, 23, 0.7) 0%, rgba(10, 10, 13, 0.62) 48%, rgba(8, 8, 11, 0.56) 100%);
+    border: 1px solid rgba(210, 176, 124, 0.16);
     box-shadow:
-      0 40px 80px -30px rgba(0, 0, 0, 0.85),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    -webkit-backdrop-filter: blur(22px) saturate(125%);
-    backdrop-filter: blur(22px) saturate(125%);
+      0 42px 90px -36px rgba(0, 0, 0, 0.95),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.015);
+    -webkit-backdrop-filter: blur(14px) saturate(118%);
+    backdrop-filter: blur(14px) saturate(118%);
+  }
+
+  /* Whisper-thin antique brass hairline with corner ticks. */
+  .hairline {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(90deg, transparent, var(--hairline) 12%, var(--hairline-bright) 50%, var(--hairline) 88%, transparent);
+    opacity: 0.75;
+  }
+  .hairline-tick {
+    position: relative;
+  }
+  .hairline-tick::before,
+  .hairline-tick::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    pointer-events: none;
+    border-top: 1px solid var(--hairline-bright);
+  }
+  .hairline-tick::before {
+    left: 0;
+    border-left: 1px solid var(--hairline-bright);
+  }
+  .hairline-tick::after {
+    right: 0;
+    border-right: 1px solid var(--hairline-bright);
   }
 
   .btn {
-    @apply relative inline-flex select-none items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-[0.68rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-500 sm:px-7;
-    will-change: transform;
+    @apply relative inline-flex select-none items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-3.5 text-[0.68rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-500 sm:px-7;
+    isolation: isolate;
+  }
+
+  /* Diagonal champagne sheen that sweeps across a pill on hover. */
+  .btn-sheen {
+    position: absolute;
+    inset: -40% -20%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 32%, rgba(255, 244, 222, 0.34) 48%, rgba(255, 244, 222, 0.06) 56%, transparent 68%);
+    transform: translateX(-130%) skewX(-8deg);
+    transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn:hover .btn-sheen,
+  .btn:focus-visible .btn-sheen {
+    transform: translateX(130%) skewX(-8deg);
   }
 
   .btn-primary {
@@ -121,9 +171,9 @@
   }
 
   .glass-field {
-    @apply w-full rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-[0.95rem] text-bone placeholder:text-steel/60 transition-colors duration-300;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    @apply w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-[0.95rem] text-bone placeholder:text-steel/60 transition-colors duration-300;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
   .glass-field:hover {
     border-color: rgba(255, 255, 255, 0.2);
@@ -148,6 +198,24 @@
    ───────────────────────────────────────────────────────────────────────────── */
 .font-display {
   font-family: var(--font-display), Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), 'Cormorant Garamond', Georgia, serif;
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+.font-mono {
+  font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout {
+  font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
 }
 
 .display-hero {
@@ -191,7 +259,6 @@
 
 .split-line > span {
   display: block;
-  will-change: transform;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -202,7 +269,7 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background-color: #d6c5af;
+  background-color: #070709;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -214,8 +281,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 46%, transparent 48%, rgba(104, 84, 62, 0.26) 100%),
-    linear-gradient(to bottom, rgba(255, 248, 238, 0.14) 0%, transparent 20%, transparent 76%, rgba(84, 66, 48, 0.32) 100%);
+    radial-gradient(ellipse at 50% 46%, transparent 56%, rgba(3, 3, 5, 0.5) 100%),
+    linear-gradient(to bottom, rgba(7, 7, 9, 0.35) 0%, transparent 18%, transparent 78%, rgba(7, 7, 9, 0.55) 100%);
 }
 
 .scene-stage .r3f-canvas {
@@ -232,7 +299,7 @@
    the whole 3D frame lifts up to keep the bike visible above it. */
 @media (max-width: 1023px) {
   .scene-stage[data-section='configure'] .r3f-canvas {
-    transform: translateY(-14svh);
+    transform: translateY(-21svh) scale(0.96);
   }
 }
 
@@ -248,29 +315,21 @@
 
 .scene-stage[data-fallback='true']::after {
   background:
-    radial-gradient(ellipse at 55% 42%, transparent 32%, rgba(104, 84, 62, 0.4) 100%),
-    linear-gradient(to bottom, rgba(255, 248, 238, 0.12) 0%, transparent 30%, rgba(84, 66, 48, 0.42) 100%);
+    radial-gradient(ellipse at 55% 42%, transparent 36%, rgba(3, 3, 5, 0.55) 100%),
+    linear-gradient(to bottom, rgba(7, 7, 9, 0.3) 0%, transparent 28%, rgba(7, 7, 9, 0.6) 100%);
 }
 
-/* Film grain + fixed vignette above the 3D canvas and sections, below UI chrome. */
+/* Static, GPU-cheap film grain tile + fixed vignette above the 3D canvas. */
 .film-grain {
   position: fixed;
-  inset: -60%;
+  inset: 0;
   z-index: 44;
   pointer-events: none;
-  opacity: 0.085;
+  opacity: 0.04;
   mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
-  animation: grain-shift 0.8s steps(5) infinite;
-}
-
-@keyframes grain-shift {
-  0% { transform: translate3d(0, 0, 0); }
-  20% { transform: translate3d(-4%, 3%, 0); }
-  40% { transform: translate3d(3%, -5%, 0); }
-  60% { transform: translate3d(-2%, 4%, 0); }
-  80% { transform: translate3d(5%, 2%, 0); }
-  100% { transform: translate3d(0, 0, 0); }
+  background-size: 180px 180px;
+  background-repeat: repeat;
 }
 
 .film-vignette {
@@ -278,7 +337,7 @@
   inset: 0;
   z-index: 43;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(58, 42, 26, 0.28) 100%);
+  background: radial-gradient(ellipse at 50% 48%, transparent 58%, rgba(2, 2, 4, 0.6) 100%);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -318,18 +377,28 @@
 }
 
 .preloader-count {
-  font-family: var(--font-display), Impact, sans-serif;
-  font-size: clamp(4.2rem, 9vw, 9.5rem);
-  line-height: 0.8;
+  font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.6vw, 6rem);
+  line-height: 0.9;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+}
+
+.preloader-letter {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.preloader-letter > span {
+  display: inline-block;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
    HERO
    ───────────────────────────────────────────────────────────────────────────── */
 .hero-gradient-left {
-  background: linear-gradient(90deg, rgba(7, 7, 8, 0.8) 0%, rgba(7, 7, 8, 0.35) 34%, transparent 62%);
+  background: linear-gradient(90deg, rgba(7, 7, 9, 0.62) 0%, rgba(7, 7, 9, 0.24) 32%, transparent 58%);
 }
 
 .hero-scroll-line {
@@ -498,7 +567,6 @@
   line-height: 0.8;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  will-change: transform;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────

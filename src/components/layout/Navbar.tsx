@@ -1,10 +1,12 @@
 'use client';
 
-/** Fixed navigation: wordmark, section links, primary CTA, mobile menu. */
+/** Fixed navigation: wordmark, section links with a shared sliding indicator,
+ *  primary CTA, mobile menu. */
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import { NAV_LINKS, SITE } from '@/config/site';
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { scrollToId, scrollToTop } from '@/lib/lenis';
 import { cn } from '@/lib/utils';
 import { useExperience } from '@/store/useExperience';
@@ -18,7 +20,10 @@ export function Navbar() {
   const menuOpen = useExperience((state) => state.menuOpen);
   const setMenuOpen = useExperience((state) => state.setMenuOpen);
   const activeSection = useExperience((state) => state.activeSection);
+  const reduced = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll();
+
+  const navGlide = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.55 };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28);
@@ -59,8 +64,8 @@ export function Navbar() {
         className={cn(
           'fixed inset-x-0 top-0 z-[60] transition-[background-color,border-color,backdrop-filter] duration-700',
           scrolled || menuOpen
-            ? 'border-b border-white/[0.07] bg-[#08080a]/65 backdrop-blur-xl'
-            : 'border-b border-transparent bg-gradient-to-b from-black/55 to-transparent',
+            ? 'border-b border-copper/15 bg-[#070709]/72 backdrop-blur-xl'
+            : 'border-b border-transparent bg-gradient-to-b from-black/60 to-transparent',
         )}
       >
         <div className="mx-auto flex h-[var(--nav-h)] max-w-[1800px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10 3xl:px-14">
@@ -80,7 +85,7 @@ export function Navbar() {
             <span className="font-display text-[1.35rem] tracking-[0.2em] text-bone sm:text-[1.5rem]">
               ROYAL ENFIELD
             </span>
-            <span className="mt-1 font-sans text-[0.52rem] font-medium uppercase tracking-[0.34em] text-copper-bright/90 sm:text-[0.56rem]">
+            <span className="font-mono mt-1 text-[0.5rem] font-medium uppercase tracking-[0.32em] text-copper-bright/90 sm:text-[0.54rem]">
               Classic 350 · Stealth Black
             </span>
           </a>
@@ -95,19 +100,25 @@ export function Navbar() {
                   href={`#${link.href}`}
                   onClick={handleNav(link.href)}
                   className={cn(
-                    'group relative py-2 font-sans text-[0.66rem] font-medium uppercase tracking-[0.24em] transition-colors duration-300',
-                    active ? 'text-bone' : 'text-bone/60 hover:text-bone',
+                    'group relative py-2 font-mono text-[0.62rem] font-medium uppercase tracking-[0.22em] transition-colors duration-300',
+                    active ? 'text-bone' : 'text-bone/55 hover:text-bone',
                   )}
                   aria-current={active ? 'true' : undefined}
                 >
                   {link.label}
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 -bottom-0.5 h-px origin-left bg-copper transition-transform duration-500 ease-silk',
-                      active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
-                    )}
-                    aria-hidden="true"
-                  />
+                  {active ? (
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      transition={navGlide}
+                      className="absolute inset-x-0 -bottom-0.5 h-px bg-copper-bright shadow-[0_0_8px_rgba(210,176,124,0.65)]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span
+                      className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-copper transition-transform duration-500 ease-silk group-hover:scale-x-100"
+                      aria-hidden="true"
+                    />
+                  )}
                 </a>
               );
             })}
@@ -148,7 +159,7 @@ export function Navbar() {
         {menuOpen ? (
           <motion.div
             id="mobile-menu"
-            className="thin-scroll fixed inset-0 z-[58] overflow-y-auto bg-[#070708]/97 text-bone backdrop-blur-2xl lg:hidden"
+            className="thin-scroll fixed inset-0 z-[58] overflow-y-auto bg-[#070709]/97 text-bone backdrop-blur-2xl lg:hidden"
             data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -168,12 +179,12 @@ export function Navbar() {
                     transition={{ duration: 0.6, delay: 0.06 + index * 0.05, ease: MENU_EASE }}
                   >
                     <span className="flex items-baseline gap-4">
-                      <span className="font-sans text-[0.6rem] tracking-[0.24em] text-copper">0{index + 1}</span>
+                      <span className="font-mono text-[0.6rem] tracking-[0.24em] text-copper">0{index + 1}</span>
                       <span className="font-display text-[2.6rem] uppercase leading-none tracking-[0.03em] text-bone transition-colors group-hover:text-copper-bright sm:text-[3.4rem]">
                         {link.label}
                       </span>
                     </span>
-                    <span className="font-sans text-[0.6rem] uppercase tracking-[0.22em] text-steel transition-transform duration-500 group-hover:translate-x-1">
+                    <span className="font-mono text-[0.58rem] uppercase tracking-[0.22em] text-steel transition-transform duration-500 group-hover:translate-x-1">
                       View
                     </span>
                   </motion.a>
@@ -199,7 +210,7 @@ export function Navbar() {
                   Book a test ride
                   <ArrowUpRight />
                 </MagneticButton>
-                <div className="flex items-center justify-between font-sans text-[0.58rem] uppercase tracking-[0.24em] text-steel">
+                <div className="font-mono flex items-center justify-between text-[0.56rem] uppercase tracking-[0.24em] text-steel">
                   <span>{SITE.brandWordmark}</span>
                   <span>Stealth Black · 349 cc</span>
                 </div>

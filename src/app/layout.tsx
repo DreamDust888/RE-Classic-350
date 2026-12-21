@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bebas_Neue, Inter } from 'next/font/google';
+import { Bebas_Neue, Cormorant_Garamond, Inter, JetBrains_Mono } from 'next/font/google';
 import { SITE } from '@/config/site';
 import './globals.css';
 
@@ -16,6 +16,23 @@ const body = Inter({
   variable: '--font-body',
   display: 'swap',
   preload: true,
+});
+
+const editorial = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['300', '400'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+  preload: false,
+});
+
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
+  display: 'swap',
+  preload: false,
 });
 
 const title = 'Classic 350 — Stealth Black | Royal Enfield Concept';
@@ -158,7 +175,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en-IN"
       translate="no"
-      className={`${display.variable} ${body.variable} notranslate`}
+      className={`${display.variable} ${body.variable} ${editorial.variable} ${mono.variable} notranslate`}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
